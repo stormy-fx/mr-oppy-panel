@@ -1,0 +1,2587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MR. OPPY — Guild Glory Control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg-canvas: #EDE8DF;
+  --bg-surface: #FAF8F3;
+  --bg-inset: #F3EFE6;
+  --bg-hover: #EAE4D8;
+  --border: rgba(24, 27, 32, 0.10);
+  --border-strong: rgba(24, 27, 32, 0.18);
+  --text: #181B20;
+  --text-sec: #525760;
+  --text-muted: #787D87;
+  --nav-active: #181B20;
+  --sage: #0E6F3C;
+  --sage-hover: #0B5930;
+  --sage-soft: #E0F1E6;
+  --sage-text: #0A592F;
+  --amber: #D97706;
+  --amber-soft: #FEF2DF;
+  --amber-text: #B45309;
+  --err: #DC2626;
+  --err-soft: #FEE2E2;
+  --sky: #0284C7;
+  --sky-soft: #E0F2FE;
+  --radius-card: 16px;
+  --radius-pill: 999px;
+  --radius-ctl: 10px;
+  --shadow-card: 0 1px 3px rgba(24, 27, 32, 0.05), 0 1px 2px rgba(24, 27, 32, 0.04);
+  --shadow-pop: 0 14px 30px rgba(24, 27, 32, 0.14), 0 2px 6px rgba(24, 27, 32, 0.08);
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  background: var(--bg-canvas);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--font-mono); }
+.hidden { display: none !important; }
+.muted { color: var(--text-muted); }
+
+/* ─── Top Navigation Bar ─── */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: var(--bg-canvas);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 24px;
+}
+.topbar-inner {
+  max-width: 1480px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.brand-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: var(--text);
+  cursor: pointer;
+}
+.brand-logo {
+  height: 24px;
+  width: auto;
+  display: block;
+  object-fit: contain;
+}
+.nav-pills {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.nav-tab {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text-sec);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: background-color .14s ease, color .14s ease, border-color .14s ease;
+  white-space: nowrap;
+}
+.nav-tab svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.nav-tab:hover { background: var(--bg-surface); color: var(--text); border-color: var(--border); }
+.nav-tab.active { background: var(--nav-active); color: #FAF8F3; border-color: var(--nav-active); }
+.nav-badge {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  background: rgba(24, 27, 32, 0.08);
+  color: inherit;
+}
+.nav-tab.active .nav-badge { background: rgba(250, 248, 243, 0.18); color: #FAF8F3; }
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.runner-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  color: var(--text-sec);
+}
+.runner-pill .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--text-muted);
+}
+.runner-pill.running { background: var(--sage-soft); color: var(--sage-text); border-color: rgba(14, 111, 60, 0.25); }
+.runner-pill.running .dot { background: var(--sage); }
+.runner-pill.stopping { background: var(--amber-soft); color: var(--amber-text); border-color: rgba(217, 119, 6, 0.30); }
+.runner-pill.stopping .dot { background: var(--amber); }
+
+/* ─── Main Container & Cards ─── */
+.page-wrap {
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 16px 24px 32px;
+}
+.card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  padding: 16px 18px;
+}
+.card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+  flex-wrap: wrap;
+}
+.card-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text);
+  margin: 0;
+}
+.card-title svg { width: 17px; height: 17px; stroke: var(--text-sec); fill: none; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ─── Controls & Buttons ─── */
+.btn {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 7px 13px;
+  border-radius: var(--radius-ctl);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background-color .12s ease, border-color .12s ease, opacity .12s ease;
+  white-space: nowrap;
+}
+.btn svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
+.btn:hover:not(:disabled) { background: var(--bg-inset); }
+.btn:disabled { opacity: 0.48; cursor: not-allowed; }
+.btn-primary {
+  background: var(--sage);
+  border-color: var(--sage);
+  color: #FFFFFF;
+}
+.btn-primary:hover:not(:disabled) { background: var(--sage-hover); border-color: var(--sage-hover); }
+.btn-danger {
+  background: var(--err-soft);
+  border-color: rgba(220, 38, 38, 0.25);
+  color: var(--err);
+}
+.btn-danger:hover:not(:disabled) { background: #FECACA; }
+.btn-amber {
+  background: var(--amber-soft);
+  border-color: rgba(217, 119, 6, 0.30);
+  color: var(--amber-text);
+}
+.btn-xs { padding: 4px 9px; font-size: 11.5px; border-radius: 8px; }
+.btn-pill { border-radius: var(--radius-pill); }
+
+.inp, .sel, .txt {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--text);
+  background: var(--bg-inset);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-ctl);
+  padding: 7px 10px;
+  outline: none;
+  transition: border-color .12s ease, background-color .12s ease;
+}
+.inp:focus, .sel:focus, .txt:focus { border-color: var(--sage); background: #FFFFFF; }
+.txt { width: 100%; font-family: var(--font-mono); font-size: 12px; resize: vertical; }
+
+.switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  user-select: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-sec);
+}
+.switch input { position: absolute; opacity: 0; width: 0; height: 0; }
+.sw-track {
+  width: 34px;
+  height: 19px;
+  border-radius: 999px;
+  background: rgba(24, 27, 32, 0.18);
+  position: relative;
+  transition: background-color .15s ease;
+  flex-shrink: 0;
+}
+.sw-track::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+  transition: transform .15s ease;
+}
+.switch input:checked + .sw-track { background: var(--sage); }
+.switch input:checked + .sw-track::after { transform: translateX(15px); }
+
+/* ─── Badges ─── */
+.bdg {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-inset);
+  color: var(--text-sec);
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+.bdg.ok { background: var(--sage-soft); color: var(--sage-text); border-color: rgba(14, 111, 60, 0.22); }
+.bdg.amber { background: var(--amber-soft); color: var(--amber-text); border-color: rgba(217, 119, 6, 0.28); }
+.bdg.err { background: var(--err-soft); color: var(--err); border-color: rgba(220, 38, 38, 0.25); }
+.bdg.sky { background: var(--sky-soft); color: #0369A1; border-color: rgba(2, 132, 199, 0.22); }
+
+/* ─── Launch Dock (Overview Top Bar) ─── */
+.dock-card {
+  margin-bottom: 16px;
+  padding: 12px 16px;
+}
+.dock-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.dock-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.dock-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.mode-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--bg-inset);
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+}
+.mode-pill {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text-sec);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background-color .13s ease, color .13s ease;
+}
+.mode-pill svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2; }
+.mode-pill.active[data-mode="cs_rank"] { background: var(--amber); color: #FFFFFF; }
+.mode-pill.active:not([data-mode="cs_rank"]) { background: var(--nav-active); color: #FAF8F3; }
+
+.dock-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-sec);
+}
+.dock-field .inp-num { width: 76px; padding: 6px 8px; font-weight: 700; text-align: center; }
+
+/* Parallel Popup Control */
+.parallel-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  padding: 4px 10px;
+}
+.conc-trigger {
+  appearance: none;
+  border: 1px solid rgba(14, 111, 60, 0.25);
+  background: var(--sage-soft);
+  color: var(--sage-text);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  padding: 3px 10px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.conc-trigger:hover { background: #CBE8D6; }
+.parallel-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  z-index: 60;
+  width: 278px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 14px;
+  box-shadow: var(--shadow-pop);
+  padding: 12px;
+}
+.pop-title { font-size: 12px; font-weight: 700; color: var(--text); margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; }
+.pop-presets { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
+.pop-chip {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-inset);
+  color: var(--text);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+.pop-chip.active, .pop-chip:hover { background: var(--sage); color: #FFFFFF; border-color: var(--sage); }
+.pop-custom { display: flex; gap: 6px; align-items: center; }
+.pop-custom input { flex: 1; min-width: 0; }
+
+.dock-subrow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+.dock-toggles { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.text-link {
+  appearance: none;
+  border: 0;
+  background: none;
+  padding: 0;
+  color: var(--text-sec);
+  font-family: var(--font-sans);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.text-link:hover { color: var(--sage); text-decoration: underline; }
+
+/* ─── Overview 2-Column Workspace ─── */
+.overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+.overview-left {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+/* ─── Guild Glory Tracker (Per-Squad Tabs + Sparkline) ─── */
+.squad-guild-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.sg-tab {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-inset);
+  color: var(--text-sec);
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+.sg-tab.active {
+  background: var(--nav-active);
+  color: #FAF8F3;
+  border-color: var(--nav-active);
+}
+.guild-item {
+  border: 1px solid var(--border);
+  background: var(--bg-inset);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 10px;
+}
+.guild-item:last-child { margin-bottom: 0; }
+.guild-hero-row {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.guild-big {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  color: var(--text);
+}
+.guild-spark-wrap {
+  width: 210px;
+  max-width: 100%;
+  height: 54px;
+  flex-shrink: 0;
+}
+.guild-meta-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.guild-members-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.gm-chip {
+  font-size: 11.5px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 3px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* ─── Live Squads & Honor (Zero-lag In-Place Cards) ─── */
+.squads-stack { display: flex; flex-direction: column; gap: 10px; }
+.sq-card {
+  border: 1px solid var(--border);
+  border-left: 4px solid rgba(24, 27, 32, 0.25);
+  background: var(--bg-surface);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.sq-card[data-accent="ok"] { border-left-color: var(--sage); }
+.sq-card[data-accent="amber"] { border-left-color: var(--amber); }
+.sq-card[data-accent="err"] { border-left-color: var(--err); }
+.sq-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.sq-title-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+.sq-title { font-size: 14px; font-weight: 700; color: var(--text); }
+.sq-status-line {
+  font-size: 12px;
+  color: var(--text-sec);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.mem-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.mem-tile {
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.mem-info { min-width: 0; flex: 1; }
+.mem-name { font-size: 12.5px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mem-sub { font-size: 11px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+.mem-sub:hover { color: var(--sage); }
+.mem-right { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; flex-shrink: 0; }
+
+/* ─── Right Column: Live Event Log ─── */
+.log-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 540px;
+  max-height: calc(100vh - 178px);
+}
+.log-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.log-search {
+  flex: 1;
+  min-width: 140px;
+  max-width: 240px;
+  padding: 5px 10px;
+  font-size: 12.5px;
+}
+.seg-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--bg-inset);
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+}
+.seg-pill {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text-sec);
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+.seg-pill.active { background: var(--nav-active); color: #FAF8F3; }
+.console-win {
+  flex: 1;
+  min-height: 360px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-inset);
+  padding: 6px 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+.log-r {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 6px 4px;
+  border-bottom: 1px solid rgba(24, 27, 32, 0.06);
+}
+.log-r:last-child { border-bottom: 0; }
+.log-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-top: 5px;
+  flex-shrink: 0;
+  background: var(--sage);
+}
+.log-dot.warn { background: var(--amber); }
+.log-dot.err { background: var(--err); }
+.log-dot.ok { background: var(--sage); }
+.log-t { color: var(--text-muted); font-size: 11px; flex-shrink: 0; margin-top: 1px; }
+.log-s { color: var(--text-sec); font-weight: 600; flex-shrink: 0; max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.log-m { flex: 1; min-width: 0; color: var(--text); word-break: break-word; font-family: var(--font-sans); font-size: 12.5px; }
+.log-l {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 6px;
+  text-transform: uppercase;
+  flex-shrink: 0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  color: var(--text-sec);
+}
+.log-l.ok { background: var(--sage-soft); color: var(--sage-text); border-color: transparent; }
+.log-l.warn { background: var(--amber-soft); color: var(--amber-text); border-color: transparent; }
+.log-l.err { background: var(--err-soft); color: var(--err); border-color: transparent; }
+.log-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 8px;
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+
+/* ─── Secondary Pages (Clean Standard Sandstone Layout) ─── */
+.sec-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px;
+}
+.fld { display: flex; flex-direction: column; gap: 5px; }
+.fld label { font-size: 12px; font-weight: 600; color: var(--text-sec); }
+.tbl-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-surface); }
+.tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.tbl th { text-align: left; font-size: 11.5px; font-weight: 700; color: var(--text-sec); background: var(--bg-inset); padding: 9px 11px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.tbl td { padding: 8px 11px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.tbl tr:last-child td { border-bottom: 0; }
+.pick-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 10px;
+  border-bottom: 1px solid var(--border);
+  font-size: 12.5px;
+}
+.pick-row:last-child { border-bottom: 0; }
+.chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.uid-chip {
+  appearance: none;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-inset);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+.uid-chip.on { background: var(--sage-soft); color: var(--sage-text); border-color: var(--sage); }
+
+.stat-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.stat-mini {
+  flex: 1;
+  min-width: 130px;
+  background: var(--bg-inset);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+.stat-mini .k { font-size: 11px; font-weight: 600; color: var(--text-muted); }
+.stat-mini .v { font-size: 20px; font-weight: 800; color: var(--text); margin-top: 2px; }
+
+.empty {
+  padding: 20px;
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+
+/* ─── Toast & Modal ─── */
+.toast-wrap {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-width: 340px;
+}
+.toast {
+  background: var(--nav-active);
+  color: #FAF8F3;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  box-shadow: var(--shadow-pop);
+}
+.toast.err { background: var(--err); }
+.toast.ok { background: var(--sage); }
+
+.modal-back {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(24, 27, 32, 0.42);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal-box {
+  width: 100%;
+  max-width: 420px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow-pop);
+}
+
+/* ─── Mobile Responsiveness ─── */
+@media (max-width: 980px) {
+  .topbar { padding: 10px 14px; }
+  .page-wrap { padding: 12px 14px 28px; }
+  .overview-grid { grid-template-columns: 1fr; }
+  .log-card { max-height: 520px; min-height: 360px; }
+  .sec-grid-2 { grid-template-columns: 1fr; }
+}
+@media (max-width: 640px) {
+  .topbar-inner { gap: 10px; }
+  .nav-pills { width: 100%; overflow-x: auto; flex-wrap: nowrap; padding-bottom: 2px; }
+  .mem-grid { grid-template-columns: 1fr; }
+  .dock-row, .dock-subrow { align-items: stretch; }
+  .dock-left, .dock-right { width: 100%; }
+  .dock-right .btn { flex: 1; }
+  .parallel-pop { left: auto; right: 0; width: 256px; }
+  .guild-big { font-size: 26px; }
+  .guild-spark-wrap { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <a class="brand-link" onclick="switchTab('command');return false;" href="#command">
+      <img class="brand-logo" src="/assets/mr-oppy-logo.png" alt="MR. OPPY">
+    </a>
+
+    <nav class="nav-pills" id="topNav">
+      <button type="button" class="nav-tab active" data-tab="command" onclick="switchTab('command')">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        Overview
+      </button>
+      <button type="button" class="nav-tab" data-tab="accounts" onclick="switchTab('accounts')">
+        <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Squads <span class="nav-badge tabular" id="navSquadBadge">0/0</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="generator" onclick="switchTab('generator')">
+        <svg viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Guest Gen
+      </button>
+      <button type="button" class="nav-tab" data-tab="guildspam" onclick="switchTab('guildspam')">
+        <svg viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        Guild &amp; Spam <span class="nav-badge tabular" id="navSpamBadge">0</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="proxies" onclick="switchTab('proxies')">
+        <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><line x1="6" y1="6.5" x2="6.01" y2="6.5"/><line x1="6" y1="17.5" x2="6.01" y2="17.5"/></svg>
+        Proxies <span class="nav-badge tabular" id="navProxyBadge">0</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="stealth" onclick="switchTab('stealth')">
+        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        Protocol
+      </button>
+    </nav>
+
+    <div class="topbar-right">
+      <div class="runner-pill" id="runnerPill"><span class="dot"></span><span id="runnerPillText">Idle</span></div>
+      <button type="button" class="btn btn-danger btn-xs btn-pill hidden" id="topStopBtn" onclick="stopRunner(false)">Stop</button>
+    </div>
+  </div>
+</header>
+
+<main class="page-wrap">
+
+  <!-- ═══════════════════════ OVERVIEW ═══════════════════════ -->
+  <section id="tab-command">
+
+    <div class="card dock-card">
+      <div class="dock-row">
+        <div class="dock-left">
+          <div class="mode-group" id="modePillGroup">
+            <button type="button" class="mode-pill active" data-mode="cs_rank" onclick="selectMatchMode('cs_rank')">
+              <svg viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+              CS RANK
+            </button>
+            <button type="button" class="mode-pill" data-mode="br_rank" onclick="selectMatchMode('br_rank')">
+              <svg viewBox="0 0 24 24"><path d="M12 2a9 9 0 0 0-9 9h18a9 9 0 0 0-9-9Z"/><path d="M12 11v10"/><path d="m8 21 4-4 4 4"/></svg>
+              BR RANK
+            </button>
+            <button type="button" class="mode-pill" data-mode="br_classic" onclick="selectMatchMode('br_classic')">
+              <svg viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+              BR CLASSIC
+            </button>
+          </div>
+
+          <label class="dock-field">
+            <span>Rounds:</span>
+            <input type="number" class="inp inp-num tabular" id="roundsInput" min="1" max="10000" value="100">
+          </label>
+
+          <div class="parallel-wrap" id="parallelWrap">
+            <label class="switch">
+              <input type="checkbox" id="quickParallelChk" checked onchange="toggleParallelMode(this)">
+              <span class="sw-track"></span>
+              <span>Parallel:</span>
+            </label>
+            <button type="button" class="conc-trigger tabular" id="parallelConcBtn" onclick="toggleParallelPopover(event)">
+              <span id="parallelConcLabel">Max: Unlimited</span> &#9662;
+            </button>
+
+            <div class="parallel-pop hidden" id="parallelPopover" onclick="event.stopPropagation()">
+              <div class="pop-title">
+                <span>Max Concurrent Matches</span>
+                <span class="muted tabular" style="font-weight:600">0–200</span>
+              </div>
+              <div class="pop-presets" id="parallelPresets">
+                <button type="button" class="pop-chip" data-conc="0" onclick="applyConcChoice(0)">Unlimited</button>
+                <button type="button" class="pop-chip" data-conc="10" onclick="applyConcChoice(10)">10</button>
+                <button type="button" class="pop-chip" data-conc="25" onclick="applyConcChoice(25)">25</button>
+                <button type="button" class="pop-chip" data-conc="50" onclick="applyConcChoice(50)">50</button>
+                <button type="button" class="pop-chip" data-conc="100" onclick="applyConcChoice(100)">100</button>
+                <button type="button" class="pop-chip" data-conc="150" onclick="applyConcChoice(150)">150</button>
+                <button type="button" class="pop-chip" data-conc="200" onclick="applyConcChoice(200)">200</button>
+              </div>
+              <div class="pop-custom">
+                <input type="number" class="inp inp-num tabular" id="maxConcInput" min="0" max="200" value="0" placeholder="0 = Unl">
+                <button type="button" class="btn btn-primary btn-xs" onclick="applyCustomConc()">Apply</button>
+              </div>
+            </div>
+          </div>
+
+          <label class="dock-field">
+            <span>Preset:</span>
+            <select class="sel" id="quickPresetSel" onchange="quickPreset(this.value)">
+              <option value="stealth">Stealth</option>
+              <option value="balanced" selected>Balanced</option>
+              <option value="fast">Fast</option>
+              <option value="custom">Custom</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="dock-right">
+          <button type="button" class="btn btn-primary" id="startBtn" onclick="startMatches()">
+            <svg viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3" fill="currentColor" stroke="none"/></svg>
+            Start Queue
+          </button>
+          <button type="button" class="btn" id="stopBtn" onclick="stopRunner(false)" disabled>
+            <svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+            Stop
+          </button>
+          <button type="button" class="btn btn-danger hidden" id="forceStopBtn" onclick="stopRunner(true)">Force</button>
+        </div>
+      </div>
+
+      <div class="dock-subrow">
+        <div class="dock-toggles" id="quickCsOpts">
+          <label class="switch"><input type="checkbox" data-feat="cs_enable_zone_follow" onchange="toggleQuickFeature(this)"><span class="sw-track"></span><span>Zone Follow</span></label>
+          <label class="switch"><input type="checkbox" data-feat="cs_enable_active_skill" onchange="toggleQuickFeature(this)"><span class="sw-track"></span><span>Homer #248</span></label>
+          <label class="switch"><input type="checkbox" data-feat="cs_enable_passthrough_move" onchange="toggleQuickFeature(this)"><span class="sw-track"></span><span>Passthrough</span></label>
+        </div>
+        <div class="dock-toggles hidden" id="quickBrOpts">
+          <label class="switch"><input type="checkbox" data-feat="br_enable_plane_unfollow" onchange="toggleQuickFeature(this)"><span class="sw-track"></span><span>Plane Unfollow</span></label>
+          <label class="switch"><input type="checkbox" data-feat="br_enable_passthrough_move" onchange="toggleQuickFeature(this)"><span class="sw-track"></span><span>Passthrough</span></label>
+          <label class="switch"><input type="checkbox" data-feat="br_enable_zone_follow" onchange="toggleQuickFeature(this)"><span class="sw-track"></span><span>Zone Follow</span></label>
+          <label class="switch"><input type="checkbox" data-feat="br_enable_active_skill" onchange="toggleQuickFeature(this)"><span class="sw-track"></span><span>Homer #248</span></label>
+        </div>
+        <button type="button" class="text-link" onclick="switchTab('stealth')">More Options &rarr;</button>
+      </div>
+    </div>
+
+    <div class="overview-grid">
+      <div class="overview-left">
+
+        <!-- Guild Glory Tracker -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">
+              <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              Guild Glory Tracker
+            </h2>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+              <button type="button" class="btn btn-xs" onclick="toggleWatchRow()">+ Watch</button>
+              <button type="button" class="btn btn-xs" onclick="refreshGuildsNow()">Refresh</button>
+            </div>
+          </div>
+
+          <div class="hidden" id="watchGuildRow" style="display:flex;gap:6px;margin-bottom:10px">
+            <input type="text" class="inp" id="cmdWatchClanId" placeholder="Enter Guild ID to track..." style="flex:1">
+            <button type="button" class="btn btn-primary btn-xs" onclick="watchGuild('cmdWatchClanId')">Track Guild</button>
+          </div>
+
+          <div class="squad-guild-tabs" id="guildSquadTabs"></div>
+          <div id="cmdGuildBox"><div class="empty">No guild tracked yet.</div></div>
+        </div>
+
+        <!-- Live Squads & Honor -->
+        <div class="card">
+          <div class="card-head">
+            <h2 class="card-title">
+              <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              Live Squads &amp; Honor
+            </h2>
+            <div style="display:flex;gap:6px;align-items:center">
+              <span class="bdg ok tabular" id="squadSummaryPill">0 Squads Active</span>
+              <button type="button" class="btn btn-xs" onclick="checkHonorAll()">Honor</button>
+            </div>
+          </div>
+          <div class="squads-stack" id="squadsList">
+            <div class="empty">No squads loaded. Add accounts in Squads or Guest Gen.</div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column: Live Event Log -->
+      <div class="card log-card">
+        <div class="card-head">
+          <h2 class="card-title">
+            <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            Live Event Log
+          </h2>
+          <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+            <a class="btn btn-xs" href="/api/logs/download" style="text-decoration:none">Export</a>
+            <button type="button" class="btn btn-xs" onclick="copyVisibleLogs()">Copy</button>
+            <button type="button" class="btn btn-xs" onclick="clearLogs()">Clear</button>
+            <label class="switch" style="margin-left:4px"><input type="checkbox" id="logAutoScroll" checked><span class="sw-track"></span><span>Tail</span></label>
+          </div>
+        </div>
+
+        <div class="log-toolbar">
+          <input type="text" class="inp log-search" id="logSearch" placeholder="Search events..." oninput="scheduleRefilter()">
+          <div class="seg-pills" id="logFilterSeg">
+            <button type="button" class="seg-pill active" data-filt="ALL" onclick="setLogFilter('ALL')">All</button>
+            <button type="button" class="seg-pill" data-filt="SQUAD" onclick="setLogFilter('SQUAD')">Squad</button>
+            <button type="button" class="seg-pill" data-filt="PROXY" onclick="setLogFilter('PROXY')">Proxy</button>
+            <button type="button" class="seg-pill" data-filt="WARN" onclick="setLogFilter('WARN')">Warn</button>
+            <button type="button" class="seg-pill" data-filt="ERR" onclick="setLogFilter('ERR')">Err</button>
+          </div>
+        </div>
+
+        <div class="console-win" id="consoleWin"></div>
+        <div class="log-foot">
+          <span id="logCount" class="tabular">0 shown</span>
+          <span id="sseStatusText">SSE connected</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════ SQUADS / ACCOUNTS ═══════════════════════ -->
+  <section id="tab-accounts" class="hidden">
+    <div class="stat-row" id="accStatRow">
+      <div class="stat-mini"><div class="k">Total Accounts</div><div class="v tabular" id="stTotAcc">0</div></div>
+      <div class="stat-mini"><div class="k">Eligible Squads</div><div class="v tabular" id="stEligSq">0</div></div>
+      <div class="stat-mini"><div class="k">Cached Sessions</div><div class="v tabular" id="stCached">0</div></div>
+      <div class="stat-mini"><div class="k">Homer Equipped</div><div class="v tabular" id="stHomer">0</div></div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head">
+        <h2 class="card-title">Squads &amp; Saved Accounts</h2>
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <button type="button" class="btn btn-xs" onclick="toggleImportBox()">+ Import / Add</button>
+          <button type="button" class="btn btn-xs" onclick="checkAccountsNow()">Check Status</button>
+          <button type="button" class="btn btn-xs" onclick="checkHonorAll()">Check Honor</button>
+          <button type="button" class="btn btn-xs" onclick="clearCache('')">Clear Cache</button>
+          <a class="btn btn-xs" href="/api/accounts/export?format=txt" style="text-decoration:none">Export TXT</a>
+          <a class="btn btn-xs" href="/api/accounts/export?format=json" style="text-decoration:none">Export JSON</a>
+          <button type="button" class="btn btn-danger btn-xs" onclick="deleteSelectedAccounts()">Delete Selected</button>
+        </div>
+      </div>
+
+      <div id="importBox" class="hidden" style="margin-bottom:14px;padding:12px;background:var(--bg-inset);border:1px solid var(--border);border-radius:12px">
+        <div class="form-grid" style="margin-bottom:10px">
+          <div class="fld">
+            <label>Default Region (if missing)</label>
+            <select class="sel" id="impRegion"></select>
+          </div>
+        </div>
+        <div class="fld" style="margin-bottom:10px">
+          <label>Paste uid|pass lines, Guest JSON, or account list</label>
+          <textarea class="txt" id="impData" rows="4" placeholder='{"uid":"...","password":"...","region":"BD"} or 123456|PASS|Name|BD||||||4'></textarea>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end">
+          <button type="button" class="btn btn-xs" onclick="toggleImportBox()">Cancel</button>
+          <button type="button" class="btn btn-primary btn-xs" onclick="submitUniversalImport()">Import Accounts</button>
+        </div>
+      </div>
+
+      <div class="tbl-wrap">
+        <table class="tbl">
+          <thead>
+            <tr>
+              <th><input type="checkbox" id="accSelectAll" onchange="toggleSelectAllAccs(this.checked)"></th>
+              <th>Slot</th>
+              <th>Sq</th>
+              <th>Name</th>
+              <th>UID / ID</th>
+              <th>Region</th>
+              <th>Lv / Honor</th>
+              <th>Session / Homer</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="accountsTbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════ GUEST GEN ═══════════════════════ -->
+  <section id="tab-generator" class="hidden">
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">Mobile Guest Account Generator</h2>
+        <div style="display:flex;gap:8px;align-items:center">
+          <span class="bdg tabular" id="genProgressBadge">Idle</span>
+        </div>
+      </div>
+
+      <div class="form-grid" style="margin-bottom:14px">
+        <div class="fld"><label>Count</label><input type="number" class="inp tabular" id="genCount" min="1" max="500" value="4"></div>
+        <div class="fld"><label>Region</label><select class="sel" id="genRegion"></select></div>
+        <div class="fld"><label>Name Prefix</label><input type="text" class="inp" id="genPrefix" value="OPPY"></div>
+        <div class="fld"><label>Threads</label><input type="number" class="inp tabular" id="genThreads" min="1" max="64" value="4"></div>
+        <div class="fld"><label>Auto-Join Guild ID (optional)</label><input type="text" class="inp" id="genClanId" placeholder="Leave blank to skip"></div>
+        <div class="fld"><label>Friend UID / In-game ID (optional)</label><input type="text" class="inp" id="genFriendUid" placeholder="Leave blank to skip"></div>
+        <div class="fld"><label>Bio (optional)</label><input type="text" class="inp" id="genBio" placeholder="Profile bio"></div>
+        <div class="fld"><label>Emote ID</label><input type="number" class="inp tabular" id="genEmote" value="909000001"></div>
+      </div>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+        <div style="display:flex;gap:16px;flex-wrap:wrap">
+          <label class="switch"><input type="checkbox" id="genBundle" checked><span class="sw-track"></span><span>Claim Starter Bundle</span></label>
+          <label class="switch"><input type="checkbox" id="genUseProxy"><span class="sw-track"></span><span>Use Proxy Pool</span></label>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn btn-primary" id="startGenBtn" onclick="startGenerate()">Generate Accounts</button>
+          <button type="button" class="btn btn-danger" id="stopGenBtn" onclick="stopRunner(false)" disabled>Stop</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════ GUILD & SPAM ═══════════════════════ -->
+  <section id="tab-guildspam" class="hidden">
+    <div class="sec-grid-2">
+      <!-- Guild Join Spam -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Guild Join Spam</h2>
+          <span class="bdg tabular" id="gsStatusBadge">Idle</span>
+        </div>
+
+        <div class="form-grid" style="margin-bottom:12px">
+          <div class="fld"><label>Target Guild ID</label><input type="text" class="inp" id="gsGuildId" placeholder="e.g. 3012456789"></div>
+          <div class="fld"><label>Region</label><select class="sel" id="gsRegion"></select></div>
+          <div class="fld"><label>Amount</label><input type="number" class="inp tabular" id="gsAmount" min="1" max="5000" value="20"></div>
+          <div class="fld"><label>Threads</label><input type="number" class="inp tabular" id="gsThreads" min="1" max="150" value="10"></div>
+          <div class="fld"><label>Name Prefix</label><input type="text" class="inp" id="gsPrefix" value="OPPY"></div>
+        </div>
+
+        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px">
+          <label class="switch"><input type="checkbox" id="gsUseProxy" checked><span class="sw-track"></span><span>Use Proxies</span></label>
+          <label class="switch"><input type="checkbox" id="gsSmartBatch" checked><span class="sw-track"></span><span>Smart Batch</span></label>
+          <label class="switch"><input type="checkbox" id="gsResumePending" checked><span class="sw-track"></span><span>Resume Pending</span></label>
+          <label class="switch"><input type="checkbox" id="gsSaveToAccs"><span class="sw-track"></span><span>Save to accs.txt</span></label>
+          <label class="switch"><input type="checkbox" id="gsEquipHomer"><span class="sw-track"></span><span>Equip Homer</span></label>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+          <button type="button" class="btn btn-primary" id="gsStartBtn" onclick="startGuildSpam()">Start Guild Spam</button>
+          <button type="button" class="btn btn-danger" id="gsStopBtn" onclick="stopGuildSpam()" disabled>Stop</button>
+          <button type="button" class="btn btn-xs" onclick="clearSavedSpam()">Clear Saved Spam</button>
+          <a class="btn btn-xs" href="/api/accounts/export?format=full_json&scope=spam" style="text-decoration:none">Export Spam JSON</a>
+          <a class="btn btn-xs" href="/api/accounts/export?format=uidpass&scope=spam" style="text-decoration:none">Export UID:Pass</a>
+        </div>
+
+        <div class="stat-row" style="margin-bottom:10px">
+          <div class="stat-mini"><div class="k">Created / Target</div><div class="v tabular" id="gsCreated">0 / 0</div></div>
+          <div class="stat-mini"><div class="k">Joined</div><div class="v tabular" id="gsSuccess" style="color:var(--sage)">0</div></div>
+          <div class="stat-mini"><div class="k">Failed</div><div class="v tabular" id="gsFailed" style="color:var(--err)">0</div></div>
+          <div class="stat-mini"><div class="k">Pending Saved</div><div class="v tabular" id="gsPending">0</div></div>
+        </div>
+
+        <div class="tbl-wrap" style="max-height:240px;overflow-y:auto" id="gsResultsBox">
+          <div class="empty">No spam results yet.</div>
+        </div>
+      </div>
+
+      <!-- Squad Guild Join & Account Tools -->
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Squad Guild Join &amp; Account Tools</h2>
+          <div style="display:flex;gap:6px">
+            <button type="button" class="btn btn-xs" onclick="pickToolAll(true)">All</button>
+            <button type="button" class="btn btn-xs" onclick="pickToolAll(false)">None</button>
+          </div>
+        </div>
+
+        <div class="fld" style="margin-bottom:10px">
+          <label>Target Accounts</label>
+          <div class="chip-list" id="toolUidPicker"></div>
+        </div>
+
+        <div class="fld" style="margin-bottom:12px">
+          <label>Send Selected Accounts to Guild (updates per-squad Guild Tracker)</label>
+          <div style="display:flex;gap:8px">
+            <input type="text" class="inp" id="toolGuildId" placeholder="Guild ID (e.g. 3012456789)" style="flex:1">
+            <button type="button" class="btn btn-primary" onclick="sendGuildJoin()">Join Guild</button>
+          </div>
+        </div>
+
+        <div class="form-grid" style="margin-bottom:12px">
+          <div class="fld">
+            <label>Set Emote ID</label>
+            <div style="display:flex;gap:6px">
+              <input type="number" class="inp tabular" id="toolEmoteId" value="909000001" style="flex:1">
+              <button type="button" class="btn btn-xs" onclick="runTool('emote', 'toolEmoteId')">Set</button>
+            </div>
+          </div>
+          <div class="fld">
+            <label>Update Bio</label>
+            <div style="display:flex;gap:6px">
+              <input type="text" class="inp" id="toolBioText" placeholder="Bio text" style="flex:1">
+              <button type="button" class="btn btn-xs" onclick="runTool('bio', 'toolBioText')">Save</button>
+            </div>
+          </div>
+          <div class="fld">
+            <label>Add Friend (UID / ID)</label>
+            <div style="display:flex;gap:6px">
+              <input type="text" class="inp" id="toolFriendUid" placeholder="Target UID" style="flex:1">
+              <button type="button" class="btn btn-xs" onclick="runTool('friend', 'toolFriendUid')">Send</button>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+          <button type="button" class="btn" onclick="runTool('homer', null)">Equip Homer #248</button>
+          <button type="button" class="btn" onclick="runTool('honor', null)">Check Honor Score</button>
+        </div>
+
+        <div class="tbl-wrap" style="max-height:200px;overflow-y:auto" id="toolsResultBox">
+          <div class="empty">Run an action above to view per-account results.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════ PROXIES ═══════════════════════ -->
+  <section id="tab-proxies" class="hidden">
+    <div class="stat-row">
+      <div class="stat-mini"><div class="k">Total Loaded</div><div class="v tabular" id="pxTotal">0</div></div>
+      <div class="stat-mini"><div class="k">Unique IPs</div><div class="v tabular" id="pxUnique">0</div></div>
+      <div class="stat-mini"><div class="k">Ready Now</div><div class="v tabular" id="pxReady" style="color:var(--sage)">0</div></div>
+      <div class="stat-mini"><div class="k">On Cooldown</div><div class="v tabular" id="pxCool" style="color:var(--amber)">0</div></div>
+    </div>
+
+    <div class="sec-grid-2">
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Proxy Pool Editor</h2>
+          <div style="display:flex;gap:6px">
+            <button type="button" class="btn btn-xs" onclick="testProxiesNow()">Test Pool</button>
+            <button type="button" class="btn btn-danger btn-xs" onclick="clearProxyList()">Clear</button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:14px;flex-wrap:wrap;margin-bottom:12px">
+          <label class="switch"><input type="checkbox" id="pxEnabled"><span class="sw-track"></span><span>Enable Proxy Pool</span></label>
+          <label class="switch"><input type="checkbox" id="pxHybrid"><span class="sw-track"></span><span>Hybrid Direct Fallback</span></label>
+          <label class="switch"><input type="checkbox" id="pxSmart"><span class="sw-track"></span><span>Smart Batch</span></label>
+        </div>
+
+        <div class="fld" style="margin-bottom:10px">
+          <label>SOCKS5 / HTTP Proxy List (one per line: ip:port or user:pass@ip:port)</label>
+          <textarea class="txt" id="pxTextarea" rows="10" placeholder="socks5://user:pass@1.2.3.4:1080"></textarea>
+        </div>
+        <div style="display:flex;justify-content:flex-end">
+          <button type="button" class="btn btn-primary" onclick="saveProxyList()">Save Proxy Configuration</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <h2 class="card-title">Proxy Health Status</h2>
+          <span class="muted tabular" id="pxLastTest" style="font-size:12px">Not tested yet</span>
+        </div>
+        <div class="tbl-wrap" style="max-height:380px;overflow-y:auto">
+          <table class="tbl">
+            <thead>
+              <tr><th>Proxy</th><th>Host : Port</th><th>Status</th><th>OK / Err</th></tr>
+            </thead>
+            <tbody id="pxItemsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════════════ PROTOCOL / STEALTH ═══════════════════════ -->
+  <section id="tab-stealth" class="hidden">
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-head">
+        <h2 class="card-title">Timing &amp; Concurrency Configuration</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn btn-amber btn-xs" onclick="resetCs100Defaults()">Apply CS 100-Honor Defaults</button>
+          <button type="button" class="btn btn-primary btn-xs" onclick="saveStealthForm()">Save Configuration</button>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="fld">
+          <label>Preset</label>
+          <select class="sel" id="stPreset">
+            <option value="stealth">Stealth</option>
+            <option value="balanced">Balanced</option>
+            <option value="fast">Fast</option>
+            <option value="custom">Custom</option>
+          </select>
+        </div>
+        <div class="fld"><label>Max Concurrent (0=Unl, max 200)</label><input type="number" class="inp tabular" id="stMaxConc" min="0" max="200"></div>
+        <div class="fld"><label>Match Timeout (sec)</label><input type="number" class="inp tabular" id="stTimeout" min="600" max="2400"></div>
+        <div class="fld"><label>Session Reset (min, 0=Off)</label><input type="number" class="inp tabular" id="stSessReset" min="0" max="240"></div>
+        <div class="fld"><label>Requeue Min (s)</label><input type="number" class="inp tabular" id="stReqMin" step="0.1" min="0.5" max="300"></div>
+        <div class="fld"><label>Requeue Max (s)</label><input type="number" class="inp tabular" id="stReqMax" step="0.1" min="0.5" max="600"></div>
+        <div class="fld"><label>Login Stagger Min (s)</label><input type="number" class="inp tabular" id="stLogMin" step="0.05" min="0" max="30"></div>
+        <div class="fld"><label>Login Stagger Max (s)</label><input type="number" class="inp tabular" id="stLogMax" step="0.05" min="0" max="60"></div>
+        <div class="fld"><label>Squad Stagger Min (s)</label><input type="number" class="inp tabular" id="stSqMin" step="0.1" min="0" max="30"></div>
+        <div class="fld"><label>Squad Stagger Max (s)</label><input type="number" class="inp tabular" id="stSqMax" step="0.1" min="0" max="60"></div>
+        <div class="fld"><label>Rest Break Every N Rounds</label><input type="number" class="inp tabular" id="stRestEvery" min="0" max="500"></div>
+        <div class="fld"><label>Rest Break Min (s)</label><input type="number" class="inp tabular" id="stRestMin" step="1" min="0" max="600"></div>
+        <div class="fld"><label>Rest Break Max (s)</label><input type="number" class="inp tabular" id="stRestMax" step="1" min="0" max="900"></div>
+      </div>
+    </div>
+
+    <div class="sec-grid-2">
+      <div class="card">
+        <div class="card-head"><h2 class="card-title">Shared Protocol Toggles</h2></div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <label class="switch"><input type="checkbox" id="stParallel"><span class="sw-track"></span><span>Parallel Matchmaking Mode</span></label>
+          <label class="switch"><input type="checkbox" id="stAcHeartbeat"><span class="sw-track"></span><span>Anti-Cheat Heartbeat</span></label>
+          <label class="switch"><input type="checkbox" id="stAutoHomer"><span class="sw-track"></span><span>Auto-Claim Homer #248</span></label>
+          <label class="switch"><input type="checkbox" id="stEnableReset"><span class="sw-track"></span><span>Enable Periodic Session Restart</span></label>
+          <label class="switch"><input type="checkbox" id="stEarlyRequeue"><span class="sw-track"></span><span>Early Requeue on Death</span></label>
+          <label class="switch"><input type="checkbox" id="stAutoAccept"><span class="sw-track"></span><span>Auto-Accept Friend Requests</span></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><h2 class="card-title">Mode-Specific Gameplay Features</h2></div>
+        <div style="font-size:12px;font-weight:700;color:var(--amber-text);margin-bottom:8px">CS RANK</div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+          <label class="switch"><input type="checkbox" id="stCsZone"><span class="sw-track"></span><span>Zone Follow</span></label>
+          <label class="switch"><input type="checkbox" id="stCsSkill"><span class="sw-track"></span><span>Homer #248</span></label>
+          <label class="switch"><input type="checkbox" id="stCsPass"><span class="sw-track"></span><span>Passthrough</span></label>
+          <label class="switch"><input type="checkbox" id="stCsOrbit"><span class="sw-track"></span><span>Enemy Orbit</span></label>
+          <label class="switch"><input type="checkbox" id="stCsJump"><span class="sw-track"></span><span>Jump</span></label>
+        </div>
+        <div style="font-size:12px;font-weight:700;color:var(--text-sec);margin-bottom:8px;padding-top:10px;border-top:1px solid var(--border)">BR RANK &amp; BR CLASSIC</div>
+        <div style="display:flex;flex-wrap:wrap;gap:12px">
+          <label class="switch"><input type="checkbox" id="stBrUnfollow"><span class="sw-track"></span><span>Plane Unfollow</span></label>
+          <label class="switch"><input type="checkbox" id="stBrPass"><span class="sw-track"></span><span>Passthrough</span></label>
+          <label class="switch"><input type="checkbox" id="stBrZone"><span class="sw-track"></span><span>Zone Follow</span></label>
+          <label class="switch"><input type="checkbox" id="stBrSkill"><span class="sw-track"></span><span>Homer #248</span></label>
+          <label class="switch"><input type="checkbox" id="stBrOrbit"><span class="sw-track"></span><span>Enemy Orbit</span></label>
+          <label class="switch"><input type="checkbox" id="stBrJump"><span class="sw-track"></span><span>Jump</span></label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="toast-wrap" id="toastWrap"></div>
+<div class="modal-back hidden" id="confirmModal">
+  <div class="modal-box">
+    <h3 id="cmTitle" style="margin:0 0 8px;font-size:16px">Confirm Action</h3>
+    <p id="cmMsg" style="margin:0 0 16px;color:var(--text-sec);font-size:13px"></p>
+    <div style="display:flex;justify-content:flex-end;gap:8px">
+      <button type="button" class="btn" id="cmCancel">Cancel</button>
+      <button type="button" class="btn btn-danger" id="cmOk">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const MAX_LOG_NODES = 180;
+const APP = {
+  state: {},
+  tab: 'command',
+  selectedMode: 'cs_rank',
+  selectedGuildSquad: 'ALL',
+  logFilter: 'ALL',
+  searchTimer: null,
+  pendingLogs: [],
+  rafScheduled: false,
+  squadEls: new Map(),
+  selectedUids: new Set(),
+  toolPickedUids: new Set(),
+  sse: null,
+};
+
+function esc(s) {
+  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function fmtDur(sec) {
+  const s = Math.max(0, Math.floor(Number(sec || 0)));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const r = s % 60;
+  const pad = (n) => String(n).padStart(2, '0');
+  return h > 0 ? `${h}:${pad(m)}:${pad(r)}` : `${pad(m)}:${pad(r)}`;
+}
+
+function toast(msg, kind = '') {
+  const wrap = document.getElementById('toastWrap');
+  if (!wrap) return;
+  const el = document.createElement('div');
+  el.className = `toast ${kind}`;
+  el.textContent = msg;
+  wrap.appendChild(el);
+  setTimeout(() => el.remove(), 3200);
+}
+
+function askConfirm(title, msg, okText = 'Confirm') {
+  return new Promise((resolve) => {
+    const modal = document.getElementById('confirmModal');
+    document.getElementById('cmTitle').textContent = title;
+    document.getElementById('cmMsg').textContent = msg;
+    const okBtn = document.getElementById('cmOk');
+    const cancelBtn = document.getElementById('cmCancel');
+    okBtn.textContent = okText;
+    modal.classList.remove('hidden');
+    const done = (val) => {
+      modal.classList.add('hidden');
+      okBtn.onclick = null;
+      cancelBtn.onclick = null;
+      resolve(val);
+    };
+    okBtn.onclick = () => done(true);
+    cancelBtn.onclick = () => done(false);
+  });
+}
+
+async function apiJson(url, opts = {}) {
+  const res = await fetch(url, {
+    headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
+    ...opts,
+  });
+  const text = await res.text();
+  let data = null;
+  try { data = text ? JSON.parse(text) : {}; } catch (_) { data = { text }; }
+  if (!res.ok) throw new Error(data?.error || data?.text || text || `HTTP ${res.status}`);
+  return data;
+}
+
+/* ─── Navigation & Tab Switching ─── */
+function switchTab(tab) {
+  APP.tab = tab;
+  document.querySelectorAll('#topNav .nav-tab').forEach((b) => b.classList.toggle('active', b.dataset.tab === tab));
+  ['command', 'accounts', 'generator', 'guildspam', 'proxies', 'stealth'].forEach((t) => {
+    document.getElementById(`tab-${t}`)?.classList.toggle('hidden', t !== tab);
+  });
+  closeParallelPopover();
+  renderActiveTab();
+}
+
+function renderActiveTab() {
+  if (APP.tab === 'command') {
+    renderGuildPanels();
+    renderSquadsMatrix();
+  } else if (APP.tab === 'accounts') {
+    renderAccounts();
+  } else if (APP.tab === 'guildspam') {
+    renderGuildSpam();
+    renderToolPicker();
+  } else if (APP.tab === 'proxies') {
+    renderProxies();
+  } else if (APP.tab === 'stealth') {
+    renderStealthForm();
+  }
+}
+
+/* ─── Mode & Launch Dock ─── */
+function effectiveMode() {
+  const r = APP.state.runner || {};
+  return r.status === 'running' && r.match_mode ? r.match_mode : APP.selectedMode;
+}
+
+function selectMatchMode(mode) {
+  APP.selectedMode = mode;
+  syncModeBar();
+}
+
+function syncModeBar() {
+  const mode = effectiveMode();
+  document.querySelectorAll('#modePillGroup .mode-pill').forEach((b) => {
+    b.classList.toggle('active', b.dataset.mode === mode);
+  });
+  const isCs = mode === 'cs_rank';
+  document.getElementById('quickCsOpts')?.classList.toggle('hidden', !isCs);
+  document.getElementById('quickBrOpts')?.classList.toggle('hidden', isCs);
+}
+
+function syncParallelUi() {
+  const st = APP.state.stealth || {};
+  const r = APP.state.runner || {};
+  const pOn = r.status === 'running' ? Boolean(r.parallel_mode) : (st.parallel_mode !== false);
+  const mcVal = r.status === 'running' ? Number(r.max_concurrent_matches ?? 0) : Number(st.max_concurrent_matches ?? 0);
+
+  const chk = document.getElementById('quickParallelChk');
+  if (chk) chk.checked = pOn;
+  const concBtn = document.getElementById('parallelConcBtn');
+  if (concBtn) concBtn.classList.toggle('hidden', !pOn);
+  if (!pOn) closeParallelPopover();
+
+  const lbl = document.getElementById('parallelConcLabel');
+  if (lbl) lbl.textContent = mcVal <= 0 ? 'Max: Unlimited' : `Max: ${mcVal}`;
+
+  const inp = document.getElementById('maxConcInput');
+  if (inp && document.activeElement !== inp) inp.value = String(mcVal);
+
+  document.querySelectorAll('#parallelPresets .pop-chip').forEach((b) => {
+    b.classList.toggle('active', Number(b.dataset.conc) === mcVal);
+  });
+}
+
+function toggleParallelPopover(ev) {
+  ev?.stopPropagation();
+  const pop = document.getElementById('parallelPopover');
+  if (!pop) return;
+  pop.classList.toggle('hidden');
+}
+
+function closeParallelPopover() {
+  document.getElementById('parallelPopover')?.classList.add('hidden');
+}
+document.addEventListener('click', closeParallelPopover);
+
+async function toggleParallelMode(chk) {
+  const val = Boolean(chk.checked);
+  try {
+    const res = await apiJson('/api/stealth', { method: 'POST', body: JSON.stringify({ parallel_mode: val }) });
+    if (res?.state) applyStateSnapshot(res.state);
+    toast(`Parallel matchmaking -> ${val ? 'On' : 'Off'}`);
+  } catch (e) {
+    chk.checked = !val;
+    toast(e.message, 'err');
+  }
+}
+
+async function applyConcChoice(val) {
+  await updateMaxConc(val);
+  closeParallelPopover();
+}
+
+async function applyCustomConc() {
+  const raw = document.getElementById('maxConcInput')?.value;
+  await updateMaxConc(raw);
+  closeParallelPopover();
+}
+
+async function updateMaxConc(val) {
+  const parsed = Number(val);
+  const num = Math.max(0, Math.min(200, Number.isFinite(parsed) ? Math.round(parsed) : 0));
+  try {
+    const res = await apiJson('/api/stealth', { method: 'POST', body: JSON.stringify({ max_concurrent_matches: num }) });
+    if (res?.state) applyStateSnapshot(res.state);
+    toast(`Max concurrent -> ${num === 0 ? 'Unlimited' : num}`);
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+async function quickPreset(preset) {
+  try {
+    const res = await apiJson('/api/stealth', { method: 'POST', body: JSON.stringify({ preset }) });
+    if (res?.state) applyStateSnapshot(res.state);
+    toast(`Preset -> ${preset}`);
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+async function toggleQuickFeature(chk) {
+  const key = chk.dataset.feat;
+  const val = Boolean(chk.checked);
+  try {
+    const res = await apiJson('/api/stealth', { method: 'POST', body: JSON.stringify({ [key]: val }) });
+    if (res?.state) applyStateSnapshot(res.state);
+    toast(`${key.replace(/^(cs|br)_enable_/, '').replace(/_/g, ' ')} -> ${val ? 'On' : 'Off'}`);
+  } catch (e) {
+    chk.checked = !val;
+    toast(e.message, 'err');
+  }
+}
+
+async function startMatches() {
+  const rounds = Math.max(1, Number(document.getElementById('roundsInput')?.value || 100));
+  const parallel_mode = Boolean(document.getElementById('quickParallelChk')?.checked);
+  const max_concurrent_matches = Math.max(0, Math.min(200, Number(APP.state.stealth?.max_concurrent_matches ?? 0)));
+  try {
+    const res = await apiJson('/api/matches/start', {
+      method: 'POST',
+      body: JSON.stringify({ rounds, mode: APP.selectedMode, parallel_mode, max_concurrent_matches }),
+    });
+    if (res?.state) applyStateSnapshot(res.state);
+    toast(`Started ${rounds} ${APP.selectedMode.toUpperCase()} round(s)`, 'ok');
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+async function stopRunner(force = false) {
+  try {
+    const res = await apiJson('/api/runner/stop', { method: 'POST', body: JSON.stringify({ force }) });
+    if (res?.state) applyStateSnapshot(res.state);
+    toast(force ? 'Force stop sent' : 'Stop requested');
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+/* ─── Header Status & Badges ─── */
+function updateHeaderAndStatus() {
+  const r = APP.state.runner || {};
+  const st = APP.state.stealth || {};
+  const squads = APP.state.squads || [];
+  const elig = squads.filter((s) => s.eligible).length;
+  const px = APP.state.proxies || {};
+  const gs = APP.state.guild_spam || {};
+
+  document.getElementById('navSquadBadge').textContent = `${elig}/${squads.length}`;
+  document.getElementById('navSpamBadge').textContent = gs.running ? `${gs.processed || 0}/${gs.total || 0}` : String(gs.saved_spam_accounts || 0);
+  document.getElementById('navProxyBadge').textContent = String(px.total || 0);
+
+  const sqPill = document.getElementById('squadSummaryPill');
+  if (sqPill) {
+    const inMatch = squads.filter((s) => s.phase === 'in_match').length;
+    sqPill.textContent = inMatch > 0 ? `${inMatch} Active in Match` : `${elig}/${squads.length} Ready`;
+  }
+
+  const selPreset = document.getElementById('quickPresetSel');
+  if (selPreset && st.preset) selPreset.value = st.preset;
+
+  document.querySelectorAll('[data-feat]').forEach((inp) => {
+    const k = inp.dataset.feat;
+    if (k in st) inp.checked = Boolean(st[k]);
+  });
+
+  syncModeBar();
+  syncParallelUi();
+
+  const running = r.status === 'running' || r.status === 'stopping';
+  const rp = document.getElementById('runnerPill');
+  const rpTxt = document.getElementById('runnerPillText');
+  rp.className = 'runner-pill' + (r.status === 'running' ? ' running' : (r.status === 'stopping' ? ' stopping' : ''));
+  rpTxt.textContent = r.status === 'running'
+    ? (r.mode === 'generate' ? `Generating ${r.gen_created || 0}/${r.gen_total || 0}` : `Running ${r.match_mode_label || 'MATCH'}`)
+    : (r.status === 'stopping' ? 'Stopping...' : 'Idle');
+
+  document.getElementById('topStopBtn')?.classList.toggle('hidden', !running);
+  document.getElementById('startBtn').disabled = running;
+  document.getElementById('stopBtn').disabled = !running;
+  document.getElementById('forceStopBtn')?.classList.toggle('hidden', r.status !== 'stopping');
+  document.getElementById('startGenBtn').disabled = running;
+  document.getElementById('stopGenBtn').disabled = !running;
+}
+
+/* ─── Guild Glory Tracker (Per-Squad Tabs + SVG Sparkline) ─── */
+function toggleWatchRow() {
+  document.getElementById('watchGuildRow')?.classList.toggle('hidden');
+}
+
+function buildSparklineSvg(history, uidSuffix) {
+  const pts = (history || []).slice(-18).map((h) => Number(h.weekly_glory ?? h.total_glory ?? 0));
+  const w = 210, h = 52;
+  if (pts.length < 2) {
+    return `<svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" preserveAspectRatio="none"><line x1="2" y1="36" x2="${w - 2}" y2="36" stroke="rgba(14,111,60,0.35)" stroke-width="2" stroke-dasharray="4 4"/></svg>`;
+  }
+  const minV = Math.min(...pts);
+  const maxV = Math.max(...pts);
+  const span = Math.max(1, maxV - minV);
+  const coords = pts.map((v, i) => {
+    const x = 4 + (i / (pts.length - 1)) * (w - 8);
+    const y = (h - 8) - ((v - minV) / span) * (h - 16);
+    return [x, y];
+  });
+  const lineD = coords.map((p, i) => `${i === 0 ? 'M' : 'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+  const areaD = `${lineD} L${coords[coords.length - 1][0].toFixed(1)},${h} L${coords[0][0].toFixed(1)},${h} Z`;
+  const last = coords[coords.length - 1];
+  const gradId = `sg_${uidSuffix}`;
+  return `
+    <svg viewBox="0 0 ${w} ${h}" width="100%" height="${h}" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#0E6F3C" stop-opacity="0.24"/>
+          <stop offset="100%" stop-color="#0E6F3C" stop-opacity="0.0"/>
+        </linearGradient>
+      </defs>
+      <path d="${areaD}" fill="url(#${gradId})"/>
+      <path d="${lineD}" fill="none" stroke="#0E6F3C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle cx="${last[0].toFixed(1)}" cy="${last[1].toFixed(1)}" r="3.5" fill="#0E6F3C" stroke="#FAF8F3" stroke-width="1.5"/>
+    </svg>`;
+}
+
+function selectGuildSquadTab(val) {
+  APP.selectedGuildSquad = val;
+  renderGuildPanels();
+}
+
+function renderGuildPanels() {
+  const guilds = APP.state.guilds || [];
+  const tabsEl = document.getElementById('guildSquadTabs');
+  const box = document.getElementById('cmdGuildBox');
+  if (!box || !tabsEl) return;
+
+  if (!guilds.length) {
+    tabsEl.innerHTML = '';
+    box.innerHTML = '<div class="empty">No guild tracked yet. Send a squad to a guild in Guild &amp; Spam or click + Watch above.</div>';
+    return;
+  }
+
+  // Build per-squad tabs alongside All
+  const filterTabs = [{ key: 'ALL', label: `All Guilds (${guilds.length})` }];
+  const seenKeys = new Set();
+  for (const g of guilds) {
+    const sqs = g.squad_nos || [];
+    if (sqs.length) {
+      for (const sNo of sqs) {
+        const k = `SQ:${sNo}:${g.clan_id}`;
+        if (!seenKeys.has(k)) {
+          seenKeys.add(k);
+          filterTabs.push({ key: k, squadNo: sNo, clanId: g.clan_id, label: `Squad ${sNo} · ${g.clan_name || g.clan_id}` });
+        }
+      }
+    } else {
+      const k = `G:${g.clan_id}`;
+      if (!seenKeys.has(k)) {
+        seenKeys.add(k);
+        filterTabs.push({ key: k, clanId: g.clan_id, label: g.clan_name || `Guild ${g.clan_id}` });
+      }
+    }
+  }
+  if (!filterTabs.some((t) => t.key === APP.selectedGuildSquad)) APP.selectedGuildSquad = 'ALL';
+
+  tabsEl.innerHTML = filterTabs.length > 2
+    ? filterTabs.map((t) => `<button type="button" class="sg-tab ${APP.selectedGuildSquad === t.key ? 'active' : ''}" onclick="selectGuildSquadTab('${esc(t.key)}')">${esc(t.label)}</button>`).join('')
+    : '';
+
+  let activeSqFilter = null;
+  let shownGuilds = guilds;
+  if (APP.selectedGuildSquad.startsWith('SQ:')) {
+    const [, sqStr, cid] = APP.selectedGuildSquad.split(':');
+    activeSqFilter = Number(sqStr);
+    shownGuilds = guilds.filter((g) => String(g.clan_id) === String(cid));
+  } else if (APP.selectedGuildSquad.startsWith('G:')) {
+    const cid = APP.selectedGuildSquad.slice(2);
+    shownGuilds = guilds.filter((g) => String(g.clan_id) === String(cid));
+  }
+
+  box.innerHTML = shownGuilds.map((g, idx) => {
+    const sqBadgeList = (g.squad_nos || []).map((n) => `<span class="bdg ok">Squad ${n}</span>`).join(' ');
+    let matched = g.matched_accounts || [];
+    if (activeSqFilter !== null) {
+      const sqMatched = matched.filter((m) => Number(m.squad_no) === activeSqFilter);
+      if (sqMatched.length) matched = sqMatched;
+    }
+    const wg = Number(g.weekly_glory || 0);
+    const gain = Number(g.weekly_gained || 0);
+    const memChips = matched.map((m) =>
+      `<span class="gm-chip"><b>${esc(m.name || m.uid)}</b><span class="tabular" style="color:var(--sage-text);font-weight:700">${Number(m.glory || 0).toLocaleString()}</span>${m.gained > 0 ? `<span class="tabular" style="color:var(--ok,#0E6F3C)">+${m.gained}</span>` : ''}</span>`
+    ).join('');
+    return `
+      <div class="guild-item">
+        <div class="guild-meta-line">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+            <strong>${esc(g.clan_name || `Guild ${g.clan_id}`)}</strong>
+            <span class="bdg">Lv${g.level || 1}</span>
+            <span class="bdg">${esc(g.region || 'BD')}</span>
+            ${sqBadgeList}
+          </div>
+          <div style="display:flex;align-items:center;gap:6px">
+            <span class="mono muted" style="font-size:11.5px">${esc(g.clan_id)} · ${g.member_count || 0}/${g.capacity || 55}</span>
+            <button type="button" class="btn btn-xs" onclick="resetGuildBaseline('${esc(g.clan_id)}')">Reset Gain</button>
+          </div>
+        </div>
+        <div class="guild-hero-row">
+          <div>
+            <div class="guild-big tabular">${wg.toLocaleString()}</div>
+            <div style="margin-top:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <span class="bdg ${gain >= 0 ? 'ok' : 'amber'} tabular">${gain >= 0 ? '↑ +' : ''}${gain.toLocaleString()} gained run</span>
+              <span class="muted tabular" style="font-size:12px">Total: ${Number(g.total_glory || 0).toLocaleString()}</span>
+            </div>
+          </div>
+          <div class="guild-spark-wrap">${buildSparklineSvg(g.history, `${idx}_${String(g.clan_id).replace(/\W/g, '')}`)}</div>
+        </div>
+        ${memChips ? `<div class="guild-members-strip">${memChips}</div>` : ''}
+      </div>`;
+  }).join('');
+}
+
+async function refreshGuildsNow() {
+  try {
+    const res = await apiJson('/api/guild/info?refresh=1');
+    APP.state.guilds = res.guilds || [];
+    renderGuildPanels();
+    toast('Guild glory refreshed', 'ok');
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+async function watchGuild(inputId) {
+  const clan_id = (document.getElementById(inputId)?.value || '').trim();
+  if (!clan_id) return;
+  try {
+    const res = await apiJson('/api/guild/watch', { method: 'POST', body: JSON.stringify({ clan_id }) });
+    APP.state.guilds = res.guilds || [];
+    document.getElementById('watchGuildRow')?.classList.add('hidden');
+    renderGuildPanels();
+    toast(`Tracking Guild ${clan_id}`, 'ok');
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+async function resetGuildBaseline(clan_id) {
+  try {
+    const res = await apiJson('/api/guild/reset_baseline', { method: 'POST', body: JSON.stringify({ clan_id }) });
+    APP.state.guilds = res.guilds || [];
+    renderGuildPanels();
+    toast(`Baseline reset for Guild ${clan_id}`, 'ok');
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+/* ─── Live Squads & Honor (In-Place Zero-Lag DOM Patching) ─── */
+function phaseMeta(phase, eligible) {
+  if (!eligible) return { cls: 'bdg err', text: 'Ineligible', accent: 'err' };
+  const map = {
+    idle: { cls: 'bdg', text: 'Ready', accent: '' },
+    starting: { cls: 'bdg sky', text: 'Starting', accent: 'amber' },
+    logging_in: { cls: 'bdg sky', text: 'Auth', accent: 'amber' },
+    tcp_connecting: { cls: 'bdg sky', text: 'TCP', accent: 'amber' },
+    creating_team: { cls: 'bdg amber', text: 'Team Setup', accent: 'amber' },
+    waiting_team: { cls: 'bdg amber', text: 'Team Ready', accent: 'amber' },
+    starting_match: { cls: 'bdg amber', text: 'Entering', accent: 'amber' },
+    in_match: { cls: 'bdg ok', text: 'In Match', accent: 'ok' },
+    cooldown: { cls: 'bdg amber', text: 'Cooldown', accent: 'amber' },
+    retrying: { cls: 'bdg amber', text: 'Retrying', accent: 'amber' },
+    skipped: { cls: 'bdg err', text: 'Skipped', accent: 'err' },
+    completed: { cls: 'bdg ok', text: 'Done', accent: 'ok' },
+  };
+  return map[phase] || { cls: 'bdg', text: phase || 'Ready', accent: '' };
+}
+
+function honorBadgeClass(score) {
+  if (score === null || score === undefined) return 'bdg';
+  const n = Number(score);
+  if (n >= 95) return 'bdg ok';
+  if (n >= 80) return 'bdg amber';
+  return 'bdg err';
+}
+
+function squadHonorText(sq) {
+  const scores = (sq.members || []).map((m) => m.honor_score).filter((v) => v !== null && v !== undefined && Number.isFinite(Number(v))).map(Number);
+  if (!scores.length) return { text: 'Honor --', cls: 'bdg' };
+  const minS = Math.min(...scores);
+  const avgS = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+  const label = minS === avgS ? `${avgS} Honor` : `${minS}–${avgS} Honor`;
+  return { text: label, cls: honorBadgeClass(minS) };
+}
+
+function createSquadCardEl(sq) {
+  const card = document.createElement('div');
+  card.className = 'sq-card';
+  card.dataset.squadNo = String(sq.squad_no);
+  const membersHtml = (sq.members || []).map((m, idx) => `
+    <div class="mem-tile" data-mem-idx="${idx}">
+      <div class="mem-info">
+        <div class="mem-name" data-f="m-name"></div>
+        <div class="mem-sub mono" data-f="m-id" onclick="copyText(this.dataset.copyVal || '')"></div>
+      </div>
+      <div class="mem-right">
+        <span class="bdg tabular" data-f="m-honor"></span>
+        <span class="muted" style="font-size:10.5px" data-f="m-meta"></span>
+      </div>
+    </div>`).join('');
+  card.innerHTML = `
+    <div class="sq-top">
+      <div class="sq-title-group">
+        <span class="sq-title" data-f="sqTitle"></span>
+        <span class="bdg" data-f="sqRegion"></span>
+        <span class="bdg" data-f="sqPhase"></span>
+        <span class="bdg ok tabular hidden" data-f="sqLive"></span>
+      </div>
+      <span class="bdg tabular" data-f="sqHonor"></span>
+    </div>
+    <div class="sq-status-line">
+      <span data-f="sqStatus"></span>
+      <span class="mono tabular hidden" data-f="sqTimer"></span>
+    </div>
+    <div class="mem-grid">${membersHtml}</div>`;
+  patchSquadCardEl(card, sq);
+  return card;
+}
+
+function patchSquadCardEl(card, sq) {
+  const pm = phaseMeta(sq.phase, sq.eligible);
+  card.dataset.accent = pm.accent;
+
+  card.querySelector('[data-f="sqTitle"]').textContent = `Squad ${sq.squad_no}`;
+  const validM = (sq.members || []).filter((m) => m.valid);
+  const reg = validM[0]?.region || 'BD';
+  card.querySelector('[data-f="sqRegion"]').textContent = reg;
+
+  const phEl = card.querySelector('[data-f="sqPhase"]');
+  phEl.className = pm.cls;
+  phEl.textContent = pm.text;
+
+  const liveEl = card.querySelector('[data-f="sqLive"]');
+  const liveN = Number(sq.live_matches || 0);
+  const doneN = Number(sq.finished_matches || sq.completed_rounds || 0);
+  if (sq.parallel_mode || liveN > 0 || doneN > 0) {
+    liveEl.classList.remove('hidden');
+    liveEl.textContent = `${liveN} Live · ${doneN} Done`;
+  } else {
+    liveEl.classList.add('hidden');
+  }
+
+  const hInfo = squadHonorText(sq);
+  const hEl = card.querySelector('[data-f="sqHonor"]');
+  hEl.className = hInfo.cls + ' tabular';
+  hEl.textContent = hInfo.text;
+
+  card.querySelector('[data-f="sqStatus"]').textContent = sq.status_text || (sq.eligibility_issue || 'Ready');
+
+  const tEl = card.querySelector('[data-f="sqTimer"]');
+  if (sq.match_started_at) {
+    tEl.classList.remove('hidden');
+    tEl.dataset.started = String(sq.match_started_at);
+  } else {
+    tEl.classList.add('hidden');
+    delete tEl.dataset.started;
+  }
+
+  (sq.members || []).forEach((m, idx) => {
+    const box = card.querySelector(`[data-mem-idx="${idx}"]`);
+    if (!box) return;
+    box.querySelector('[data-f="m-name"]').textContent = m.name || 'Unnamed';
+    const idEl = box.querySelector('[data-f="m-id"]');
+    idEl.textContent = m.ingame_id ? `ID ${m.ingame_id}` : `UID ${m.uid || '--'}`;
+    idEl.dataset.copyVal = String(m.ingame_id || m.uid || '');
+    const mh = box.querySelector('[data-f="m-honor"]');
+    const hs = m.honor_score;
+    mh.className = honorBadgeClass(hs) + ' tabular';
+    mh.textContent = hs !== null && hs !== undefined ? `H:${hs}` : (m.live_status === 'in_match' ? 'Match' : 'Ready');
+    const tags = [];
+    if (m.level) tags.push(`Lv${m.level}`);
+    if (m.skill_equipped) tags.push('Homer');
+    if (m.jwt_meta?.is_emulator === false) tags.push('Mob');
+    box.querySelector('[data-f="m-meta"]').textContent = tags.join(' · ');
+  });
+}
+
+function renderSquadsMatrix(forceRebuild = false) {
+  const list = document.getElementById('squadsList');
+  if (!list) return;
+  const squads = APP.state.squads || [];
+  if (!squads.length) {
+    list.innerHTML = '<div class="empty">No squads loaded. Add accounts in Squads or Guest Gen.</div>';
+    APP.squadEls.clear();
+    return;
+  }
+  const needRebuild = forceRebuild || APP.squadEls.size !== squads.length || squads.some((s) => {
+    const c = APP.squadEls.get(s.squad_no);
+    return !c || c.querySelectorAll('[data-mem-idx]').length !== (s.members || []).length;
+  });
+  if (needRebuild) {
+    const frag = document.createDocumentFragment();
+    APP.squadEls.clear();
+    for (const sq of squads) {
+      const card = createSquadCardEl(sq);
+      APP.squadEls.set(sq.squad_no, card);
+      frag.appendChild(card);
+    }
+    list.replaceChildren(frag);
+  } else {
+    for (const sq of squads) {
+      const card = APP.squadEls.get(sq.squad_no);
+      if (card) patchSquadCardEl(card, sq);
+    }
+  }
+  tickClocks();
+}
+
+function tickClocks() {
+  const now = Date.now() / 1000;
+  const lim = Number(APP.state.stealth?.match_timeout_seconds || 1380);
+  const limStr = fmtDur(lim);
+  document.querySelectorAll('[data-f="sqTimer"][data-started]').forEach((el) => {
+    const ts = Number(el.dataset.started);
+    if (ts) el.textContent = `${fmtDur(now - ts)} / ${limStr}`;
+  });
+}
+setInterval(tickClocks, 1000);
+
+/* ─── Bounded Live Event Log (RAF Coalesced, Max 180 Nodes) ─── */
+function logMatchesFilter(entry) {
+  const f = APP.logFilter;
+  const lvl = (entry.level || 'info').toLowerCase();
+  const src = (entry.source || '').toLowerCase();
+  const txt = (entry.text || '').toLowerCase();
+  if (f === 'SQUAD' && !src.includes('squad') && !txt.includes('squad')) return false;
+  if (f === 'PROXY' && !src.includes('proxy') && !txt.includes('proxy')) return false;
+  if (f === 'WARN' && lvl !== 'warn') return false;
+  if (f === 'ERR' && lvl !== 'err') return false;
+  const q = (document.getElementById('logSearch')?.value || '').trim().toLowerCase();
+  return !q || `${entry.source} ${entry.text}`.toLowerCase().includes(q);
+}
+
+function makeLogNode(entry) {
+  const row = document.createElement('div');
+  row.className = 'log-r';
+  const lvl = (entry.level || 'info').toLowerCase();
+  const badgeText = lvl === 'ok' ? 'SUCCESS' : lvl.toUpperCase();
+  row.innerHTML = `<span class="log-dot ${esc(lvl)}"></span><span class="log-t tabular">${esc(entry.time || '')}</span><span class="log-s">${esc(entry.source || 'System')}</span><span class="log-m">${esc(entry.text || '')}</span><span class="log-l ${esc(lvl)}">${esc(badgeText)}</span>`;
+  return row;
+}
+
+function setLogFilter(f) {
+  APP.logFilter = f;
+  document.querySelectorAll('#logFilterSeg .seg-pill').forEach((b) => b.classList.toggle('active', b.dataset.filt === f));
+  refilterLogs();
+}
+
+function scheduleRefilter() {
+  clearTimeout(APP.searchTimer);
+  APP.searchTimer = setTimeout(refilterLogs, 90);
+}
+
+function refilterLogs() {
+  const win = document.getElementById('consoleWin');
+  if (!win) return;
+  APP.pendingLogs = [];
+  const rows = (APP.state.logs || []).filter(logMatchesFilter).slice(-MAX_LOG_NODES);
+  const frag = document.createDocumentFragment();
+  for (const l of rows) frag.appendChild(makeLogNode(l));
+  win.replaceChildren(frag);
+  if (document.getElementById('logAutoScroll')?.checked) win.scrollTop = win.scrollHeight;
+  updateLogCount();
+}
+
+function enqueueLogs(entries) {
+  if (!entries || !entries.length) return;
+  const list = APP.state.logs || (APP.state.logs = []);
+  for (const e of entries) {
+    list.push(e);
+    if (logMatchesFilter(e)) APP.pendingLogs.push(e);
+  }
+  if (list.length > 400) APP.state.logs = list.slice(-300);
+  if (!APP.rafScheduled) {
+    APP.rafScheduled = true;
+    requestAnimationFrame(flushPendingLogs);
+  }
+}
+
+function flushPendingLogs() {
+  APP.rafScheduled = false;
+  const win = document.getElementById('consoleWin');
+  if (!win || !APP.pendingLogs.length) return;
+  const frag = document.createDocumentFragment();
+  for (const e of APP.pendingLogs) frag.appendChild(makeLogNode(e));
+  APP.pendingLogs = [];
+  win.appendChild(frag);
+  while (win.childElementCount > MAX_LOG_NODES) win.removeChild(win.firstElementChild);
+  if (document.getElementById('logAutoScroll')?.checked) win.scrollTop = win.scrollHeight;
+  updateLogCount();
+}
+
+function updateLogCount() {
+  const win = document.getElementById('consoleWin');
+  const el = document.getElementById('logCount');
+  if (win && el) el.textContent = `${win.childElementCount} shown · ${(APP.state.logs || []).length} buffered`;
+}
+
+async function copyVisibleLogs() {
+  const txt = (APP.state.logs || []).filter(logMatchesFilter).map((l) => `[${l.time}] [${l.source}] ${l.text}`).join('\n');
+  await copyText(txt, 'Visible logs copied');
+}
+
+async function clearLogs() {
+  try {
+    const res = await apiJson('/api/logs/clear', { method: 'POST', body: '{}' });
+    if (res?.state) applyStateSnapshot(res.state);
+    toast('Logs cleared');
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+async function copyText(txt, msg = 'Copied') {
+  if (!txt) return;
+  try {
+    await navigator.clipboard.writeText(txt);
+    toast(msg, 'ok');
+  } catch (_) { toast('Copy failed', 'err'); }
+}
+
+/* ─── Squads & Accounts Tab ─── */
+function toggleImportBox() {
+  document.getElementById('importBox')?.classList.toggle('hidden');
+}
+
+function toggleSelectAllAccs(checked) {
+  APP.selectedUids.clear();
+  if (checked) {
+    (APP.state.accounts || []).forEach((a) => { if (a.uid) APP.selectedUids.add(String(a.uid)); });
+  }
+  renderAccounts();
+}
+
+function renderAccounts() {
+  const accs = APP.state.accounts || [];
+  const squads = APP.state.squads || [];
+  const valid = accs.filter((a) => a.valid);
+  document.getElementById('stTotAcc').textContent = String(valid.length);
+  document.getElementById('stEligSq').textContent = `${squads.filter((s) => s.eligible).length} / ${squads.length}`;
+  document.getElementById('stCached').textContent = String(valid.filter((a) => a.cache_valid).length);
+  document.getElementById('stHomer').textContent = String(valid.filter((a) => a.skill_equipped).length);
+
+  const tbody = document.getElementById('accountsTbody');
+  if (!tbody) return;
+  if (!accs.length) {
+    tbody.innerHTML = '<tr><td colspan="9" class="empty">No accounts loaded yet.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = accs.map((a) => {
+    const uid = String(a.uid || '');
+    const checked = uid && APP.selectedUids.has(uid);
+    const hs = a.honor_score;
+    return `
+      <tr>
+        <td><input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleAccPick('${esc(uid)}', this.checked)"></td>
+        <td class="tabular">${a.slot}</td>
+        <td class="tabular">Sq${a.squad_no}</td>
+        <td><strong>${esc(a.name || 'Unnamed')}</strong></td>
+        <td class="mono tabular">${esc(uid)}${a.ingame_id ? `<div class="muted" style="font-size:11px">ID ${a.ingame_id}</div>` : ''}</td>
+        <td><span class="bdg">${esc(a.region || '--')}</span></td>
+        <td class="tabular">Lv${a.level || 0} · <span class="${honorBadgeClass(hs)}">${hs ?? '--'}</span></td>
+        <td>
+          <span class="bdg ${a.cache_valid ? 'ok' : ''}">${a.cache_valid ? 'Cached' : 'Cold'}</span>
+          ${a.skill_equipped ? '<span class="bdg amber">Homer</span>' : ''}
+        </td>
+        <td>
+          <div style="display:flex;gap:4px">
+            <button type="button" class="btn btn-xs" onclick="moveAcc('${esc(uid)}', -1)">↑</button>
+            <button type="button" class="btn btn-xs" onclick="moveAcc('${esc(uid)}', 1)">↓</button>
+            <button type="button" class="btn btn-danger btn-xs" onclick="deleteOneAccount('${esc(uid)}', ${a.slot})">Del</button>
+          </div>
+        </td>
+      </tr>`;
+  }).join('');
+}
+
+function toggleAccPick(uid, on) {
+  if (!uid) return;
+  if (on) APP.selectedUids.add(uid); else APP.selectedUids.delete(uid);
+}
+
+async function moveAcc(uid, delta) {
+  const list = (APP.state.accounts || []).map((a) => String(a.uid)).filter(Boolean);
+  const idx = list.indexOf(String(uid));
+  const tgt = idx + delta;
+  if (idx < 0 || tgt < 0 || tgt >= list.length) return;
+  [list[idx], list[tgt]] = [list[tgt], list[idx]];
+  try {
+    const res = await apiJson('/api/accounts/reorder', { method: 'POST', body: JSON.stringify({ uids: list }) });
+    if (res?.state) applyStateSnapshot(res.state);
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+async function deleteOneAccount(uid, slot) {
+  try {
+    const res = await apiJson('/api/accounts/delete', { method: 'POST', body: JSON.stringify(uid ? { uid } : { slot }) });
+    APP.selectedUids.delete(String(uid));
+    if (res?.state) applyStateSnapshot(res.state);
+    toast('Account removed');
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+async function deleteSelectedAccounts() {
+  const uids = Array.from(APP.selectedUids);
+  if (!uids.length) return toast('Select at least one account first', 'err');
+  if (!(await askConfirm('Delete Selected Accounts', `Remove ${uids.length} selected account(s) from accs.txt?`, 'Delete'))) return;
+  try {
+    const res = await apiJson('/api/accounts/delete', { method: 'POST', body: JSON.stringify({ uids }) });
+    APP.selectedUids.clear();
+    if (res?.state) applyStateSnapshot(res.state);
+    toast(`Removed ${uids.length} account(s)`);
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+async function submitUniversalImport() {
+  const data = (document.getElementById('impData')?.value || '').trim();
+  const default_region = document.getElementById('impRegion')?.value || 'BD';
+  if (!data) return toast('Paste accounts first', 'err');
+  try {
+    const res = await apiJson('/api/accounts/import', { method: 'POST', body: JSON.stringify({ data, default_region }) });
+    document.getElementById('impData').value = '';
+    toggleImportBox();
+    if (res?.state) applyStateSnapshot(res.state);
+    toast(`Imported ${res.added || 0} account(s)`, 'ok');
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+async function checkAccountsNow() {
+  try {
+    toast('Checking account status...');
+    const res = await apiJson('/api/accounts/check', { method: 'POST', body: '{}' });
+    if (res?.state) applyStateSnapshot(res.state);
+    toast('Account status updated', 'ok');
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+async function checkHonorAll() {
+  try {
+    toast('Checking live honor scores...');
+    const res = await apiJson('/api/accounts/honor', { method: 'POST', body: '{}' });
+    if (res?.state) applyStateSnapshot(res.state);
+    toast('Honor scores updated', 'ok');
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+async function clearCache(uid = '') {
+  if (!uid && !(await askConfirm('Clear Session Cache', 'Clear all saved tokens in token_cache.json?', 'Clear Cache'))) return;
+  try {
+    const res = await apiJson('/api/cache/clear', { method: 'POST', body: JSON.stringify(uid ? { uid } : {}) });
+    if (res?.state) applyStateSnapshot(res.state);
+    toast(uid ? `Cleared cache for ${uid}` : 'Session cache cleared');
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+/* ─── Guest Gen ─── */
+async function startGenerate() {
+  const body = {
+    count: Number(document.getElementById('genCount')?.value || 4),
+    region: document.getElementById('genRegion')?.value || 'BD',
+    name: document.getElementById('genPrefix')?.value || 'OPPY',
+    threads: Number(document.getElementById('genThreads')?.value || 4),
+    clan_id: (document.getElementById('genClanId')?.value || '').trim(),
+    friend_uid: (document.getElementById('genFriendUid')?.value || '').trim(),
+    bio: (document.getElementById('genBio')?.value || '').trim(),
+    c_bundle: Boolean(document.getElementById('genBundle')?.checked),
+    emote: Number(document.getElementById('genEmote')?.value || 909000001),
+    use_proxy: Boolean(document.getElementById('genUseProxy')?.checked),
+  };
+  try {
+    const res = await apiJson('/api/generate/start', { method: 'POST', body: JSON.stringify(body) });
+    if (res?.state) applyStateSnapshot(res.state);
+    toast(`Generating ${body.count} account(s)...`, 'ok');
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+/* ─── Guild & Spam + Tools ─── */
+function renderGuildSpam() {
+  const gs = APP.state.guild_spam || {};
+  const bdg = document.getElementById('gsStatusBadge');
+  if (bdg) {
+    bdg.textContent = gs.running ? `${gs.phase || 'running'} (${gs.processed || 0}/${gs.total || 0})` : (gs.phase || 'Idle');
+    bdg.className = 'bdg tabular ' + (gs.running ? 'ok' : '');
+  }
+  document.getElementById('gsCreated').textContent = `${gs.created || 0} / ${gs.total || 0}`;
+  document.getElementById('gsSuccess').textContent = String(gs.success || 0);
+  document.getElementById('gsFailed').textContent = String(gs.failed || 0);
+  document.getElementById('gsPending').textContent = String(gs.pending_unjoined || 0);
+  document.getElementById('gsStartBtn').disabled = Boolean(gs.running);
+  document.getElementById('gsStopBtn').disabled = !gs.running;
+
+  const box = document.getElementById('gsResultsBox');
+  const results = gs.results || [];
+  if (box) {
+    box.innerHTML = !results.length
+      ? '<div class="empty">No spam results yet.</div>'
+      : results.slice(0, 40).map((r) => `
+          <div class="pick-row">
+            <span><strong>${esc(r.name || r.uid)}</strong> <span class="mono muted">${esc(r.uid || '')}</span></span>
+            <span class="bdg ${r.ok ? 'ok' : 'err'}">${esc(r.status || (r.ok ? 'joined' : 'failed'))}</span>
+          </div>`).join('');
+  }
+}
+
+async function startGuildSpam() {
+  const body = {
+    mode: 'create',
+    guild_id: (document.getElementById('gsGuildId')?.value || '').trim(),
+    region: document.getElementById('gsRegion')?.value || 'BD',
+    amount: Number(document.getElementById('gsAmount')?.value || 20),
+    threads: Number(document.getElementById('gsThreads')?.value || 10),
+    name_prefix: (document.getElementById('gsPrefix')?.value || 'OPPY').trim(),
+    use_proxy: Boolean(document.getElementById('gsUseProxy')?.checked),
+    smart_batch: Boolean(document.getElementById('gsSmartBatch')?.checked),
+    resume_pending: Boolean(document.getElementById('gsResumePending')?.checked),
+    save_to_accs: Boolean(document.getElementById('gsSaveToAccs')?.checked),
+    equip_homer: Boolean(document.getElementById('gsEquipHomer')?.checked),
+  };
+  try {
+    const res = await apiJson('/api/guild_spam/start', { method: 'POST', body: JSON.stringify(body) });
+    if (res?.state) applyStateSnapshot(res.state);
+    toast('Guild spam started', 'ok');
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+async function stopGuildSpam() {
+  try {
+    const res = await apiJson('/api/guild_spam/stop', { method: 'POST', body: '{}' });
+    if (res?.state) applyStateSnapshot(res.state);
+    toast('Guild spam stop requested');
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+async function clearSavedSpam() {
+  if (!(await askConfirm('Clear Saved Spam', 'Delete saved guild spam account records?', 'Clear'))) return;
+  try {
+    const res = await apiJson('/api/guild_spam/clear_saved', { method: 'POST', body: '{}' });
+    if (res?.state) applyStateSnapshot(res.state);
+    toast('Cleared saved spam records');
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+function renderToolPicker() {
+  const wrap = document.getElementById('toolUidPicker');
+  if (!wrap) return;
+  const valid = (APP.state.accounts || []).filter((a) => a.valid && a.uid);
+  if (!APP.toolPickedUids.size && valid.length) valid.forEach((a) => APP.toolPickedUids.add(String(a.uid)));
+  wrap.innerHTML = !valid.length
+    ? '<span class="muted">No valid accounts.</span>'
+    : valid.map((a) => {
+        const on = APP.toolPickedUids.has(String(a.uid));
+        return `<button type="button" class="uid-chip ${on ? 'on' : ''}" onclick="toggleToolUid('${esc(a.uid)}')">Sq${a.squad_no} · ${esc(a.name || a.uid)}</button>`;
+      }).join('');
+
+  const resBox = document.getElementById('toolsResultBox');
+  const rows = [...(APP.state.guild_results || []), ...(APP.state.tool_results || [])];
+  if (resBox && rows.length) {
+    resBox.innerHTML = rows.slice(-25).reverse().map((r) => `
+      <div class="pick-row">
+        <span><strong>${esc(r.name || r.uid || r.action || '')}</strong> <span class="muted">${esc(r.message || r.status || '')}</span></span>
+        <span class="bdg ${r.ok ? 'ok' : 'err'}">${r.ok ? 'OK' : 'ERR'}</span>
+      </div>`).join('');
+  }
+}
+
+function toggleToolUid(uid) {
+  if (APP.toolPickedUids.has(uid)) APP.toolPickedUids.delete(uid); else APP.toolPickedUids.add(uid);
+  renderToolPicker();
+}
+function pickToolAll(all) {
+  APP.toolPickedUids.clear();
+  if (all) (APP.state.accounts || []).filter((a) => a.valid && a.uid).forEach((a) => APP.toolPickedUids.add(String(a.uid)));
+  renderToolPicker();
+}
+
+async function sendGuildJoin() {
+  const guild_id = (document.getElementById('toolGuildId')?.value || '').trim();
+  const uids = Array.from(APP.toolPickedUids);
+  if (!guild_id || !uids.length) return toast('Enter a Guild ID and pick accounts', 'err');
+  try {
+    const res = await apiJson('/api/guild/join', { method: 'POST', body: JSON.stringify({ guild_id, uids }) });
+    if (res?.state) applyStateSnapshot(res.state);
+    toast(`Joined guild ${guild_id}`, 'ok');
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+async function runTool(action, inputId) {
+  const uids = Array.from(APP.toolPickedUids);
+  if (!uids.length) return toast('Pick at least one account', 'err');
+  const value = inputId ? (document.getElementById(inputId)?.value || '') : '';
+  try {
+    const res = await apiJson('/api/tools/run', { method: 'POST', body: JSON.stringify({ action, uids, value }) });
+    if (res?.state) applyStateSnapshot(res.state);
+    toast(`Tool "${action}" finished`, 'ok');
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+/* ─── Proxies Tab ─── */
+function renderProxies() {
+  const px = APP.state.proxies || {};
+  document.getElementById('pxTotal').textContent = String(px.total || 0);
+  document.getElementById('pxUnique').textContent = String(px.unique_ips || 0);
+  document.getElementById('pxReady').textContent = String(px.ready || 0);
+  document.getElementById('pxCool').textContent = String(px.cooldown || 0);
+  document.getElementById('pxEnabled').checked = Boolean(px.enabled);
+  document.getElementById('pxHybrid').checked = Boolean(px.hybrid_direct);
+  document.getElementById('pxSmart').checked = Number(px.smart_batch || 0) > 0;
+  document.getElementById('pxLastTest').textContent = px.last_test ? `Tested ${px.last_test}` : 'Ready';
+
+  const items = px.items || [];
+  const tbody = document.getElementById('pxItemsTbody');
+  if (!tbody) return;
+  if (!items.length) {
+    tbody.innerHTML = '<tr><td colspan="4" class="empty">No proxies loaded. Paste proxies on the left and save.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = items.map((it) => `
+    <tr>
+      <td><strong>${esc(it.label || 'Proxy')}</strong></td>
+      <td class="mono">${esc(it.host || '')}:${esc(it.port || '')}</td>
+      <td><span class="bdg ${it.cooling ? 'amber' : 'ok'}">${it.cooling ? 'Cooldown' : 'Ready'}</span></td>
+      <td class="tabular">${it.ok || 0} / ${it.err || 0}${it.rl ? ` (${it.rl} RL)` : ''}</td>
+    </tr>`).join('');
+}
+
+async function saveProxyList() {
+  const body = {
+    enabled: Boolean(document.getElementById('pxEnabled')?.checked),
+    hybrid_direct: Boolean(document.getElementById('pxHybrid')?.checked),
+    smart_batch: document.getElementById('pxSmart')?.checked ? 5 : 0,
+  };
+  const taText = document.getElementById('pxTextarea')?.value || '';
+  if (taText.trim()) body.proxies_text = taText;
+  try {
+    const res = await apiJson('/api/proxies/save', { method: 'POST', body: JSON.stringify(body) });
+    if (res?.state) applyStateSnapshot(res.state);
+    toast('Proxy configuration saved', 'ok');
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+async function testProxiesNow() {
+  try {
+    toast('Testing proxies...');
+    const res = await apiJson('/api/proxies/test', { method: 'POST', body: '{}' });
+    if (res?.state) applyStateSnapshot(res.state);
+    toast('Proxy test completed', 'ok');
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+async function clearProxyList() {
+  if (!(await askConfirm('Clear Proxy Pool', 'Remove all proxies from proxies.txt?', 'Clear'))) return;
+  try {
+    const res = await apiJson('/api/proxies/clear', { method: 'POST', body: '{}' });
+    document.getElementById('pxTextarea').value = '';
+    if (res?.state) applyStateSnapshot(res.state);
+    toast('Proxies cleared');
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+/* ─── Protocol / Stealth Tab ─── */
+const STEALTH_FIELD_MAP = [
+  ['stPreset', 'preset', 'str'],
+  ['stMaxConc', 'max_concurrent_matches', 'int'],
+  ['stTimeout', 'match_timeout_seconds', 'int'],
+  ['stSessReset', 'session_restart_minutes', 'int'],
+  ['stReqMin', 'requeue_delay_min', 'float'],
+  ['stReqMax', 'requeue_delay_max', 'float'],
+  ['stLogMin', 'login_stagger_min', 'float'],
+  ['stLogMax', 'login_stagger_max', 'float'],
+  ['stSqMin', 'squad_start_stagger_min', 'float'],
+  ['stSqMax', 'squad_start_stagger_max', 'float'],
+  ['stRestEvery', 'rest_break_every_rounds', 'int'],
+  ['stRestMin', 'rest_break_min', 'float'],
+  ['stRestMax', 'rest_break_max', 'float'],
+  ['stParallel', 'parallel_mode', 'bool'],
+  ['stAcHeartbeat', 'enable_ac_heartbeat', 'bool'],
+  ['stAutoHomer', 'auto_claim_homer', 'bool'],
+  ['stEnableReset', 'enable_session_restart', 'bool'],
+  ['stEarlyRequeue', 'early_requeue_on_death', 'bool'],
+  ['stAutoAccept', 'auto_accept_friends', 'bool'],
+  ['stCsZone', 'cs_enable_zone_follow', 'bool'],
+  ['stCsSkill', 'cs_enable_active_skill', 'bool'],
+  ['stCsPass', 'cs_enable_passthrough_move', 'bool'],
+  ['stCsOrbit', 'cs_enable_enemy_orbit', 'bool'],
+  ['stCsJump', 'cs_enable_jump', 'bool'],
+  ['stBrUnfollow', 'br_enable_plane_unfollow', 'bool'],
+  ['stBrPass', 'br_enable_passthrough_move', 'bool'],
+  ['stBrZone', 'br_enable_zone_follow', 'bool'],
+  ['stBrSkill', 'br_enable_active_skill', 'bool'],
+  ['stBrOrbit', 'br_enable_enemy_orbit', 'bool'],
+  ['stBrJump', 'br_enable_jump', 'bool'],
+];
+
+function renderStealthForm() {
+  const st = APP.state.stealth || {};
+  for (const [elId, key, kind] of STEALTH_FIELD_MAP) {
+    const el = document.getElementById(elId);
+    if (!el || document.activeElement === el) continue;
+    if (kind === 'bool') el.checked = Boolean(st[key]);
+    else if (st[key] !== undefined && st[key] !== null) el.value = String(st[key]);
+  }
+}
+
+async function saveStealthForm() {
+  const payload = {};
+  for (const [elId, key, kind] of STEALTH_FIELD_MAP) {
+    const el = document.getElementById(elId);
+    if (!el) continue;
+    if (kind === 'bool') payload[key] = Boolean(el.checked);
+    else if (kind === 'int') payload[key] = parseInt(el.value || '0', 10) || 0;
+    else if (kind === 'float') payload[key] = parseFloat(el.value || '0') || 0;
+    else payload[key] = el.value;
+  }
+  payload.max_concurrent_matches = Math.max(0, Math.min(200, payload.max_concurrent_matches));
+  try {
+    const res = await apiJson('/api/stealth', { method: 'POST', body: JSON.stringify(payload) });
+    if (res?.state) applyStateSnapshot(res.state);
+    toast('Protocol settings saved', 'ok');
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+async function resetCs100Defaults() {
+  const payload = {
+    cs_enable_zone_follow: true,
+    cs_enable_active_skill: true,
+    cs_enable_passthrough_move: true,
+    cs_enable_enemy_orbit: false,
+    cs_enable_jump: false,
+  };
+  try {
+    const res = await apiJson('/api/stealth', { method: 'POST', body: JSON.stringify(payload) });
+    if (res?.state) applyStateSnapshot(res.state);
+    toast('Applied CS 100-Honor defaults', 'ok');
+  } catch (e) { toast(e.message, 'err'); }
+}
+
+/* ─── Snapshot Hydration & SSE Stream ─── */
+function populateRegions(regions) {
+  const list = regions && regions.length ? regions : ['BD', 'IND', 'ID', 'PK', 'SG'];
+  ['impRegion', 'genRegion', 'gsRegion'].forEach((id) => {
+    const sel = document.getElementById(id);
+    if (!sel || sel.options.length === list.length) return;
+    const prev = sel.value || 'BD';
+    sel.innerHTML = list.map((r) => `<option value="${esc(r)}">${esc(r)}</option>`).join('');
+    sel.value = list.includes(prev) ? prev : list[0];
+  });
+}
+
+function applyStateSnapshot(snap) {
+  if (!snap) return;
+  APP.state = snap;
+  populateRegions(snap.regions);
+  updateHeaderAndStatus();
+  renderActiveTab();
+  refilterLogs();
+}
+
+function applyDeltaSquads(squads) {
+  if (!Array.isArray(squads) || !squads.length) return;
+  const cur = APP.state.squads || [];
+  for (const sq of squads) {
+    const idx = cur.findIndex((x) => x.squad_no === sq.squad_no);
+    if (idx >= 0) cur[idx] = sq; else cur.push(sq);
+  }
+  APP.state.squads = cur;
+  updateHeaderAndStatus();
+  if (APP.tab === 'command') renderSquadsMatrix(false);
+}
+
+function connectSSE() {
+  if (APP.sse) APP.sse.close();
+  const es = new EventSource('/api/events');
+  APP.sse = es;
+  const stEl = document.getElementById('sseStatusText');
+  es.onopen = () => { if (stEl) stEl.textContent = 'Live SSE connected'; };
+  es.onerror = () => { if (stEl) stEl.textContent = 'Reconnecting...'; };
+  es.addEventListener('state', (ev) => {
+    try { applyStateSnapshot(JSON.parse(ev.data)); } catch (_) {}
+  });
+  es.addEventListener('batch', (ev) => {
+    try {
+      const b = JSON.parse(ev.data);
+      if (b.runner) APP.state.runner = b.runner;
+      if (b.squads) applyDeltaSquads(b.squads);
+      if (b.logs) enqueueLogs(b.logs);
+    } catch (_) {}
+  });
+  es.addEventListener('guilds', (ev) => {
+    try {
+      const g = JSON.parse(ev.data);
+      if (g.guilds) APP.state.guilds = g.guilds;
+      if (g.runner) APP.state.runner = g.runner;
+      if (APP.tab === 'command') renderGuildPanels();
+    } catch (_) {}
+  });
+  es.addEventListener('guild_spam', (ev) => {
+    try {
+      const d = JSON.parse(ev.data);
+      if (d.guild_spam) APP.state.guild_spam = d.guild_spam;
+      updateHeaderAndStatus();
+      if (APP.tab === 'guildspam') renderGuildSpam();
+    } catch (_) {}
+  });
+  es.addEventListener('shutdown', () => {
+    if (stEl) stEl.textContent = 'Server stopped';
+    es.close();
+  });
+}
+
+(async function boot() {
+  try {
+    const snap = await apiJson('/api/state');
+    applyStateSnapshot(snap);
+  } catch (e) {
+    toast('Failed to load initial state: ' + e.message, 'err');
+  }
+  connectSSE();
+})();
+</script>
+</body>
+</html>

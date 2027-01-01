@@ -1,0 +1,17 @@
+{
+  "requeue_delay_seconds": 3.0,
+  "match_timeout_seconds": 1380,
+  "auto_accept_friends": true,
+  "early_requeue_on_death": true,
+  "cs_enable_zone_follow": true,
+  "cs_enable_active_skill": true,
+  "cs_enable_passthrough_move": true,
+  "cs_enable_enemy_orbit": false,
+  "cs_enable_jump": false,
+  "br_enable_plane_unfollow": true,
+  "br_enable_passthrough_move": true,
+  "br_enable_zone_follow": false,
+  "br_enable_active_skill": true,
+  "br_enable_enemy_orbit": true,
+  "br_enable_jump": false
+}

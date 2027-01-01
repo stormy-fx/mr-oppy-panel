@@ -1,0 +1,10 @@
+httpx
+google-play-scraper
+pycryptodome
+protobuf-decoder
+protobuf
+requests
+aiohttp
+urllib3
+unicorn>=2.1.0
+PySocks

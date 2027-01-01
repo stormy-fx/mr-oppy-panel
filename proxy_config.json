@@ -1,0 +1,5 @@
+{
+  "enabled": true,
+  "hybrid_direct": true,
+  "smart_batch": 5
+}

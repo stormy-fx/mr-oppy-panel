@@ -1,0 +1,20 @@
+services:
+  - type: web
+    name: mr-oppy-panel
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    plan: free
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: BOT_HOSTING
+        value: "1"
+      - key: PYTHONUNBUFFERED
+        value: "1"
+      - key: PYTHONDONTWRITEBYTECODE
+        value: "1"
+      - key: PROTOCOL_BUFFERS_PYTHON_IMPLEMENTATION
+        value: python
+      # Uncomment if Unicorn ARM64 hits memory limits on the 512 MB free plan:
+      # - key: OPPY_DISABLE_UNICORN
+      #   value: "1"
